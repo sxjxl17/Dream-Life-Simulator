@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dream Life Simulator</title>
+<style>
+body {
+    font-family: Arial;
+    background: #2c3e50;
+    color: white;
+    text-align: center;
+}
+.container {
+    padding: 20px;
+}
+button {
+    padding: 15px;
+    margin: 10px;
+    width: 250px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 8px;
+}
+.country { background: #3498db; }
+.city { background: #2ecc71; }
+.area { background: #9b59b6; }
+.back { background: #e74c3c; }
+.restart { background: #3498db; }
+.hidden { display: none; }
+img {
+    width: 70%;
+    max-width: 700px;
+    margin: 15px 0;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Dream Life Simulator</h1>
+
+<div id="countryScreen"></div>
+<div id="cityScreen" class="hidden"></div>
+<div id="areaScreen" class="hidden"></div>
+<div id="resultScreen" class="hidden"></div>
+
+</div>
+
+<script>
+let selectedCountry = null;
+let selectedCity = null;
+let selectedArea = null;
+
+const data = {
+    "USA": {
+        image: "usa.jpg",
+        cities: {
+            "New York City": {
+                image: "nyc.jpg",
+                areas: {
+                    "Manhattan": "Biggest Financial Hub",
+                    "Tribeca": "Old money residences",
+                    "Greenwich": "Peaceful, Green region"
+                }
+            },
+            "Los Angeles": {
+                image: "la.jpg",
+                areas: {
+                    "Beverly Hills": "Luxury area",
+                    "Malibu": "Entertainment hub",
+                    "Hollywood": "Film industry center"
+                }
+            },
+            "Miami": {
+                image: "miami.jpg",
+                areas: {
+                    "Indian Creek Island": "Beach life",
+                    "Fisher Island": "Private island luxury",
+                    "Coconut Grove": "Upscale residential"
+                }
+            }
+        }
+    },
+
+    "India": {
+        image: "india.jpg",
+        cities: {
+            "Mumbai": {
+                image: "mumbai.jpg",
+                areas: {
+                    "Altamount Road": "Elite zone",
+                    "Bandra": "Modern lifestyle",
+                    "Malabar Hills": "Luxury housing"
+                }
+            },
+            "New Delhi": {
+                image: "delhi.jpg",
+                areas: {
+                    "Golf Links": "Premium area",
+                    "Lutyens Delhi": "Political hub",
+                    "Jor Bagh": "Central elite"
+                }
+            },
+            "Bangalore": {
+                image: "bang.jpg",
+                areas: {
+                    "Indiranagar": "IT crowd",
+                    "Koramangala": "Startup hub",
+                    "Whitefield": "Tech corridor"
+                }
+            }
+        }
+    },
+
+    "United Kingdom": {
+        image: "uk.jpg",
+        cities: {
+            "London": {
+                image: "london.jpg",
+                areas: {
+                    "Mayfair": "Royal luxury",
+                    "Belgravia": "High society",
+                    "Chelsea": "Upscale living"
+                }
+            },
+            "Manchester": {
+                image: "manc.jpg",
+                areas: {
+                    "Alderley Edge": "Rich suburb",
+                    "Hale": "Premium lifestyle",
+                    "Castlefield": "Historic area"
+                }
+            },
+            "Edinburgh": {
+                image: "edin.jpg",
+                areas: {
+                    "The Grange": "Old elite",
+                    "New Town": "Elegant design",
+                    "Ravelston": "Quiet luxury"
+                }
+            }
+        }
+    }
+};
+
+function showCountries() {
+    let div = document.getElementById("countryScreen");
+    div.innerHTML = "<h2>Select Country</h2>";
+
+    for (let country in data) {
+        div.innerHTML += `<button class="country" onclick="selectCountry('${country}')">${country}</button><br>`;
+    }
+}
+
+function selectCountry(country) {
+    selectedCountry = country;
+    document.getElementById("countryScreen").classList.add("hidden");
+
+    let div = document.getElementById("cityScreen");
+    div.classList.remove("hidden");
+
+    div.innerHTML = `<button class="back" onclick="goBack('country')">Back</button>`;
+    div.innerHTML += `<h2>${country}</h2>`;
+    div.innerHTML += `<img src="${data[country].image}">`;
+
+    for (let city in data[country].cities) {
+        div.innerHTML += `<button class="city" onclick="selectCity('${city}')">${city}</button><br>`;
+    }
+}
+
+function selectCity(city) {
+    selectedCity = city;
+    document.getElementById("cityScreen").classList.add("hidden");
+
+    let div = document.getElementById("areaScreen");
+    div.classList.remove("hidden");
+
+    div.innerHTML = `<button class="back" onclick="goBack('city')">Back</button>`;
+    div.innerHTML += `<h2>${city}</h2>`;
+    div.innerHTML += `<img src="${data[selectedCountry].cities[city].image}">`;
+
+    let areas = data[selectedCountry].cities[city].areas;
+
+    for (let area in areas) {
+        div.innerHTML += `<button class="area" onclick="selectArea('${area}')">${area}<br>(${areas[area]})</button><br>`;
+    }
+}
+
+function selectArea(area) {
+    selectedArea = area;
+    document.getElementById("areaScreen").classList.add("hidden");
+
+    let div = document.getElementById("resultScreen");
+    div.classList.remove("hidden");
+
+    let desc = data[selectedCountry].cities[selectedCity].areas[area];
+
+    div.innerHTML = `
+        <h2>Your Dream Life</h2>
+        <p>${area}<br>${selectedCity}<br>${selectedCountry}</p>
+        <p>${desc}</p>
+        <button class="restart" onclick="restart()">Restart</button>
+    `;
+}
+
+function goBack(step) {
+    if (step === "country") {
+        document.getElementById("cityScreen").classList.add("hidden");
+        document.getElementById("countryScreen").classList.remove("hidden");
+    }
+    if (step === "city") {
+        document.getElementById("areaScreen").classList.add("hidden");
+        document.getElementById("cityScreen").classList.remove("hidden");
+    }
+}
+
+function restart() {
+    location.reload();
+}
+
+showCountries();
+</script>
+
+</body>
+</html>
